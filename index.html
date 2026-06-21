@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>和小鸭谈恋爱</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #263238;
+  --muted: #667781;
+  --paper: #fffaf0;
+  --cream: #fff2c6;
+  --yellow: #ffd74d;
+  --gold: #f8a91f;
+  --coral: #ff786d;
+  --rose: #ffb0a8;
+  --blue: #82d9e8;
+  --deep-blue: #248da5;
+  --green: #67b96f;
+  --shadow: 0 24px 70px rgba(50, 85, 95, .2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 215, 77, .35), transparent 26%),
+    linear-gradient(135deg, #d7fbff 0%, #fff8df 48%, #f7ffe5 100%);
+}
+
+button {
+  font: inherit;
+}
+
+.game-shell {
+  width: min(1180px, calc(100vw - 32px));
+  min-height: calc(100vh - 32px);
+  margin: 16px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 16px;
+}
+
+.pond-panel,
+.control-panel {
+  background: rgba(255, 250, 240, .85);
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.pond-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 660px;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 26px 10px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--deep-blue);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(32px, 5vw, 62px);
+  line-height: 1;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+.ghost-button {
+  border: 1px solid rgba(36, 141, 165, .3);
+  color: var(--deep-blue);
+  background: rgba(255, 255, 255, .65);
+  border-radius: 999px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+.pond-scene {
+  position: relative;
+  flex: 1;
+  margin: 18px 26px;
+  min-height: 390px;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, #aeeffd 0 48%, #6ed2e6 48% 100%);
+}
+
+.sun {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  top: 28px;
+  right: 44px;
+  border-radius: 50%;
+  background: #ffe36d;
+  box-shadow: 0 0 0 18px rgba(255, 227, 109, .25);
+}
+
+.cloud {
+  position: absolute;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud::before {
+  width: 44px;
+  height: 44px;
+  left: 20px;
+  top: -18px;
+}
+
+.cloud::after {
+  width: 34px;
+  height: 34px;
+  right: 22px;
+  top: -12px;
+}
+
+.cloud-one {
+  width: 135px;
+  left: 48px;
+  top: 52px;
+}
+
+.cloud-two {
+  width: 98px;
+  right: 180px;
+  top: 118px;
+  opacity: .72;
+}
+
+.duck-wrap {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 250px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  animation: bob 2.7s ease-in-out infinite;
+}
+
+.duck {
+  position: absolute;
+  left: 28px;
+  top: 30px;
+  width: 190px;
+  height: 160px;
+}
+
+.duck-head {
+  position: absolute;
+  z-index: 3;
+  left: 48px;
+  top: 0;
+  width: 104px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: inset -9px -8px 0 rgba(238, 162, 33, .22);
+}
+
+.duck-hair {
+  position: absolute;
+  z-index: 4;
+  left: 94px;
+  top: -8px;
+  width: 32px;
+  height: 32px;
+  border-left: 8px solid var(--gold);
+  border-radius: 50%;
+  transform: rotate(24deg);
+}
+
+.duck-body {
+  position: absolute;
+  left: 12px;
+  top: 72px;
+  width: 166px;
+  height: 86px;
+  border-radius: 56% 48% 46% 52%;
+  background: var(--yellow);
+  box-shadow: inset -13px -11px 0 rgba(238, 162, 33, .2);
+}
+
+.duck-wing {
+  position: absolute;
+  left: 56px;
+  top: 22px;
+  width: 72px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f3bd35;
+  transform: rotate(-9deg);
+}
+
+.duck-eye {
+  position: absolute;
+  top: 34px;
+  width: 10px;
+  height: 14px;
+  border-radius: 50%;
+  background: #263238;
+}
+
+.duck-eye.left {
+  left: 31px;
+}
+
+.duck-eye.right {
+  right: 31px;
+}
+
+.duck-bill {
+  position: absolute;
+  left: 32px;
+  top: 52px;
+  width: 44px;
+  height: 24px;
+  border-radius: 45% 45% 55% 55%;
+  background: #ff9a2f;
+}
+
+.duck-blush {
+  position: absolute;
+  top: 55px;
+  width: 18px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 120, 109, .45);
+}
+
+.duck-blush.left {
+  left: 10px;
+}
+
+.duck-blush.right {
+  right: 10px;
+}
+
+.duck-feet {
+  position: absolute;
+  left: 55px;
+  top: 150px;
+  display: flex;
+  gap: 30px;
+}
+
+.duck-feet span {
+  width: 28px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ff8e2a;
+}
+
+.heart-bubble {
+  position: absolute;
+  right: 0;
+  top: 12px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--coral);
+  font-weight: 800;
+  box-shadow: 0 12px 26px rgba(73, 117, 126, .16);
+  transform: rotate(7deg);
+}
+
+.water-line {
+  position: absolute;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .58);
+}
+
+.water-line.one {
+  left: 18%;
+  bottom: 28%;
+  width: 160px;
+}
+
+.water-line.two {
+  right: 14%;
+  bottom: 18%;
+  width: 220px;
+}
+
+.water-line.three {
+  left: 36%;
+  bottom: 9%;
+  width: 260px;
+}
+
+.reed {
+  position: absolute;
+  bottom: 0;
+  width: 70px;
+  height: 150px;
+  background:
+    linear-gradient(80deg, transparent 0 42%, #3d9354 43% 47%, transparent 48%),
+    linear-gradient(110deg, transparent 0 54%, #3d9354 55% 59%, transparent 60%),
+    linear-gradient(70deg, transparent 0 60%, #3d9354 61% 65%, transparent 66%);
+}
+
+.reed-left {
+  left: 18px;
+}
+
+.reed-right {
+  right: 22px;
+  transform: scaleX(-1);
+}
+
+.dialogue-card {
+  margin: 0 26px 26px;
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid rgba(255, 215, 77, .45);
+}
+
+.duck-name {
+  margin-bottom: 8px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+#dialogueText {
+  margin-bottom: 0;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.control-panel {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.stats {
+  display: grid;
+  gap: 14px;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.stat strong {
+  color: var(--deep-blue);
+}
+
+.meter {
+  grid-column: 1 / -1;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(130, 217, 232, .26);
+}
+
+.meter span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  transition: width .35s ease;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-title span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.action-card {
+  width: 100%;
+  min-height: 74px;
+  padding: 12px 14px;
+  border: 1px solid rgba(38, 50, 56, .08);
+  border-radius: 8px;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.action-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(255, 120, 109, .35);
+  box-shadow: 0 14px 26px rgba(58, 94, 102, .12);
+}
+
+.action-card:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+
+.action-card strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 16px;
+}
+
+.action-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.memory-list {
+  display: grid;
+  gap: 9px;
+}
+
+.memory {
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .72);
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(32, 58, 64, .45);
+  backdrop-filter: blur(10px);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(460px, 100%);
+  padding: 28px;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.modal-card h2 {
+  margin-bottom: 12px;
+  font-size: 30px;
+}
+
+.modal-card p:not(.eyebrow) {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.modal-card button {
+  width: 100%;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 18px;
+  color: #fff;
+  background: var(--coral);
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.duck.low .duck-eye {
+  height: 5px;
+  top: 42px;
+}
+
+.duck.high .duck-eye {
+  height: 16px;
+}
+
+.duck.high .duck-blush {
+  opacity: 1;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(-1deg);
+  }
+
+  50% {
+    transform: translate(-50%, -54%) rotate(1deg);
+  }
+}
+
+@media (max-width: 880px) {
+  .game-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .pond-panel {
+    min-height: auto;
+  }
+
+  .pond-scene {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-shell {
+    width: min(100vw - 20px, 1180px);
+    margin: 10px auto;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px 18px 6px;
+  }
+
+  .pond-scene,
+  .dialogue-card {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .control-panel {
+    padding: 18px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <section class="pond-panel" aria-label="小鸭池塘">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">第 <span id="dayText">1</span> 天</p>
+          <h1>和小鸭谈恋爱</h1>
+        </div>
+        <button id="restartBtn" class="ghost-button" type="button">重新开始</button>
+      </div>
+
+      <div class="pond-scene">
+        <div class="sun"></div>
+        <div class="cloud cloud-one"></div>
+        <div class="cloud cloud-two"></div>
+        <div class="reed reed-left"></div>
+        <div class="reed reed-right"></div>
+        <div class="duck-wrap" aria-hidden="true">
+          <div id="duckMoodIcon" class="duck">
+            <div class="duck-hair"></div>
+            <div class="duck-head">
+              <span class="duck-eye left"></span>
+              <span class="duck-eye right"></span>
+              <span class="duck-blush left"></span>
+              <span class="duck-blush right"></span>
+              <span class="duck-bill"></span>
+            </div>
+            <div class="duck-body">
+              <span class="duck-wing"></span>
+            </div>
+            <div class="duck-feet">
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+          <div class="heart-bubble">心动中</div>
+        </div>
+        <div class="water-line one"></div>
+        <div class="water-line two"></div>
+        <div class="water-line three"></div>
+      </div>
+
+      <article class="dialogue-card">
+        <p id="duckName" class="duck-name">梨梨鸭</p>
+        <p id="dialogueText">嘎？你也来湖边散步吗。要不要陪我聊一会儿？</p>
+      </article>
+    </section>
+
+    <aside class="control-panel" aria-label="游戏控制">
+      <section class="stats">
+        <div class="stat">
+          <span>好感</span>
+          <strong><span id="affectionValue">20</span>/100</strong>
+          <div class="meter"><span id="affectionBar"></span></div>
+        </div>
+        <div class="stat">
+          <span>心情</span>
+          <strong><span id="moodValue">55</span>/100</strong>
+          <div class="meter"><span id="moodBar"></span></div>
+        </div>
+        <div class="stat">
+          <span>信任</span>
+          <strong><span id="trustValue">18</span>/100</strong>
+          <div class="meter"><span id="trustBar"></span></div>
+        </div>
+        <div class="stat">
+          <span>饱腹</span>
+          <strong><span id="snackValue">45</span>/100</strong>
+          <div class="meter"><span id="snackBar"></span></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>今日行动</h2>
+          <span id="energyText">3 次机会</span>
+        </div>
+        <div id="actions" class="actions"></div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>小鸭心事</h2>
+          <span id="endingHint">慢慢靠近</span>
+        </div>
+        <div id="memoryList" class="memory-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="endingModal" class="modal" hidden>
+    <div class="modal-card">
+      <p class="eyebrow">第 7 天夜晚</p>
+      <h2 id="endingTitle">结局</h2>
+      <p id="endingText"></p>
+      <button id="playAgainBtn" type="button">再谈一次</button>
+    </div>
+  </div>
+
+  <script>
+const actions = [
+  {
+    title: "带小鸭吃玉米粒",
+    text: "一起坐在湖边，把金灿灿的玉米粒分给它。",
+    reply: "梨梨鸭认真地叼起一颗：嘎，这个甜度很适合约会。",
+    affection: 8,
+    mood: 9,
+    trust: 2,
+    snack: 18,
+    memory: "你记住了：梨梨鸭喜欢甜玉米。"
+  },
+  {
+    title: "听它讲今天的烦恼",
+    text: "不急着给建议，只是安静听它把小事说完。",
+    reply: "梨梨鸭靠近了一点：嘎，谢谢你没有笑我怕水草。",
+    affection: 7,
+    mood: 6,
+    trust: 12,
+    snack: -4,
+    memory: "它把最怕的水草秘密告诉了你。"
+  },
+  {
+    title: "送一朵睡莲",
+    text: "挑一朵浮在水面的小睡莲，轻轻推到它面前。",
+    reply: "梨梨鸭把睡莲顶在头上：嘎，我现在是不是很像湖中明星？",
+    affection: 11,
+    mood: 8,
+    trust: 4,
+    snack: -6,
+    memory: "梨梨鸭戴花时会偷偷看你的表情。"
+  },
+  {
+    title: "练习双人划水",
+    text: "跟着它的节奏在湖面慢慢划，溅起一串亮晶晶的水花。",
+    reply: "梨梨鸭笑得摇摇晃晃：嘎，我们配合得像一首小歌。",
+    affection: 9,
+    mood: 12,
+    trust: 6,
+    snack: -10,
+    memory: "你们学会了同频划水。"
+  },
+  {
+    title: "认真夸它今天很可爱",
+    text: "用真诚但不夸张的语气告诉它：你今天真的很可爱。",
+    reply: "梨梨鸭的脸颊热乎乎：嘎，突然有点想绕湖三圈。",
+    affection: 12,
+    mood: 7,
+    trust: 3,
+    snack: -3,
+    memory: "它喜欢直接、温柔、具体的夸奖。"
+  },
+  {
+    title: "一起看晚霞",
+    text: "什么也不做，只是并排看橘色的光落在湖面。",
+    reply: "梨梨鸭轻轻碰了碰你：嘎，安静的时候也很好。",
+    affection: 10,
+    mood: 5,
+    trust: 10,
+    snack: -7,
+    memory: "晚霞是你们之间的安静暗号。"
+  }
+];
+
+const endings = [
+  {
+    test: state => state.affection >= 85 && state.trust >= 65,
+    title: "恋爱成功：湖边告白",
+    text: "第七天夜晚，梨梨鸭把最圆的一颗小石子推给你。它说这不是普通石子，是它珍藏的月亮。你们正式成为湖边最甜的一对。"
+  },
+  {
+    test: state => state.affection >= 65 && state.mood >= 55,
+    title: "暧昧结局：明天也见",
+    text: "梨梨鸭没有立刻告白，但它把明天最好的散步时间留给了你。湖水轻轻晃着，像是在替你们把故事往后翻一页。"
+  },
+  {
+    test: state => state.trust >= 60,
+    title: "挚友结局：可靠的人类",
+    text: "梨梨鸭说你是它最信任的人。爱情还没完全发芽，但它愿意把所有害羞和烦恼都交给你保管。"
+  },
+  {
+    test: () => true,
+    title: "普通结局：湖边点头之交",
+    text: "你们度过了几天轻松的湖边时光。梨梨鸭对你有好感，但还需要更多陪伴，才能把嘎嘎声变成心动暗号。"
+  }
+];
+
+const initialState = {
+  day: 1,
+  energy: 3,
+  affection: 20,
+  mood: 55,
+  trust: 18,
+  snack: 45,
+  memories: ["梨梨鸭正在观察你是不是可靠的人。"]
+};
+
+let state = { ...initialState, memories: [...initialState.memories] };
+
+const ui = {
+  dayText: document.querySelector("#dayText"),
+  energyText: document.querySelector("#energyText"),
+  dialogueText: document.querySelector("#dialogueText"),
+  actions: document.querySelector("#actions"),
+  memoryList: document.querySelector("#memoryList"),
+  endingHint: document.querySelector("#endingHint"),
+  duck: document.querySelector("#duckMoodIcon"),
+  modal: document.querySelector("#endingModal"),
+  endingTitle: document.querySelector("#endingTitle"),
+  endingText: document.querySelector("#endingText"),
+  restartBtn: document.querySelector("#restartBtn"),
+  playAgainBtn: document.querySelector("#playAgainBtn"),
+  values: {
+    affection: document.querySelector("#affectionValue"),
+    mood: document.querySelector("#moodValue"),
+    trust: document.querySelector("#trustValue"),
+    snack: document.querySelector("#snackValue")
+  },
+  bars: {
+    affection: document.querySelector("#affectionBar"),
+    mood: document.querySelector("#moodBar"),
+    trust: document.querySelector("#trustBar"),
+    snack: document.querySelector("#snackBar")
+  }
+};
+
+function clamp(value) {
+  return Math.max(0, Math.min(100, value));
+}
+
+function sampleActions() {
+  const offset = (state.day - 1) % actions.length;
+  return [0, 1, 2, 3].map(index => actions[(offset + index) % actions.length]);
+}
+
+function render() {
+  ui.dayText.textContent = state.day;
+  ui.energyText.textContent = `${state.energy} 次机会`;
+
+  ["affection", "mood", "trust", "snack"].forEach(key => {
+    ui.values[key].textContent = state[key];
+    ui.bars[key].style.width = `${state[key]}%`;
+  });
+
+  ui.duck.classList.toggle("low", state.mood < 35 || state.snack < 20);
+  ui.duck.classList.toggle("high", state.affection > 70 && state.mood > 55);
+
+  ui.endingHint.textContent = getHint();
+  ui.actions.innerHTML = "";
+  sampleActions().forEach(action => {
+    const button = document.createElement("button");
+    button.className = "action-card";
+    button.type = "button";
+    button.disabled = state.energy <= 0;
+    button.innerHTML = `<strong>${action.title}</strong><span>${action.text}</span>`;
+    button.addEventListener("click", () => chooseAction(action));
+    ui.actions.append(button);
+  });
+
+  ui.memoryList.innerHTML = "";
+  state.memories.slice(-4).reverse().forEach(memory => {
+    const item = document.createElement("div");
+    item.className = "memory";
+    item.textContent = memory;
+    ui.memoryList.append(item);
+  });
+}
+
+function getHint() {
+  if (state.affection >= 80 && state.trust >= 60) return "快要告白";
+  if (state.affection >= 60) return "气氛正甜";
+  if (state.trust >= 55) return "很信任你";
+  if (state.mood < 35) return "需要哄哄";
+  if (state.snack < 25) return "有点饿了";
+  return "慢慢靠近";
+}
+
+function chooseAction(action) {
+  if (state.energy <= 0) return;
+
+  state.energy -= 1;
+  state.affection = clamp(state.affection + action.affection);
+  state.mood = clamp(state.mood + action.mood);
+  state.trust = clamp(state.trust + action.trust);
+  state.snack = clamp(state.snack + action.snack);
+  addMemory(action.memory);
+  ui.dialogueText.textContent = action.reply;
+
+  if (state.energy === 0) {
+    window.setTimeout(nextDay, 700);
+  }
+
+  render();
+}
+
+function addMemory(memory) {
+  if (!state.memories.includes(memory)) {
+    state.memories.push(memory);
+  }
+}
+
+function nextDay() {
+  if (state.day >= 7) {
+    showEnding();
+    return;
+  }
+
+  state.day += 1;
+  state.energy = 3;
+  state.mood = clamp(state.mood - 8);
+  state.snack = clamp(state.snack - 14);
+
+  if (state.snack < 20) {
+    state.mood = clamp(state.mood - 8);
+    ui.dialogueText.textContent = "新的一天，梨梨鸭摸摸肚子：嘎，今天可以先吃点东西吗？";
+  } else if (state.affection > 60) {
+    ui.dialogueText.textContent = "新的一天，梨梨鸭已经在老地方等你：嘎，我刚好也想见你。";
+  } else {
+    ui.dialogueText.textContent = "新的一天，湖面亮亮的。梨梨鸭歪头看你：嘎，今天我们做什么？";
+  }
+
+  render();
+}
+
+function showEnding() {
+  const ending = endings.find(item => item.test(state));
+  ui.endingTitle.textContent = ending.title;
+  ui.endingText.textContent = ending.text;
+  ui.modal.hidden = false;
+}
+
+function restart() {
+  state = { ...initialState, memories: [...initialState.memories] };
+  ui.dialogueText.textContent = "嘎？你也来湖边散步吗。要不要陪我聊一会儿？";
+  ui.modal.hidden = true;
+  render();
+}
+
+ui.restartBtn.addEventListener("click", restart);
+ui.playAgainBtn.addEventListener("click", restart);
+
+render();
+
+  </script>
+</body>
+</html>
